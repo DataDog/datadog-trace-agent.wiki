@@ -50,16 +50,27 @@ Some services we monitor, require at least a microsecond resolution (don't have 
 
 From traces, we compute a variety of different statistics that can be local to an agent or aggregated.
 
-## Dimension
+## Tag
 
-A dimension is a combination of given tags, it is equivalent to contexts that we use for metrics. Although we choose a different terminology here to avoid confusion, and dimensions do not have a notion of activeness over time.
+Pretty straightforward:
+
+```go
+type Tag struct {
+    Name  string `json:"name"`
+    Value string `json:"value"`
+}
+```
+
+## Tag set
+
+A tag set is a combination of given tags, it is equivalent to contexts that we use for metrics. Although we choose a different terminology here to avoid confusion, and tag sets do not have a notion of activeness over time.
 
 A tag can be:
 
 * one of the fixed ones we defined in the span structure: service, resource and host
 * one of the arbitrary metadata key included in the span (it needs to be turned on manually)
 
-When we track statistics by dimensions, we basically track every tag combination we're interested in to create dimensions, for instance:
+When we track statistics by tag sets, we basically track every tag combination we're interested in to create dimensions, for instance:
 * `(service)`
 * `(service, environment)`
 * `(service, host)`
@@ -68,7 +79,7 @@ When we track statistics by dimensions, we basically track every tag combination
 * ...
 
 ```go
-type Dimension []Tag
+type TagSet []Tag
 ```
 
 ## Counts
@@ -81,9 +92,9 @@ _Example: hits between X and X+5s for service:dogweb and resource:dash.list_
 
 ```go
 type Count struct {
-    Name      string    `json:"name"`      // represents the entity we count, e.g. "hits", "errors", "time"
-    Dimension Dimension `json:"dimension"` // tracked dimension
-    Value     int64     `json:"value"`     // accumulated value
+    Name   string `json:"name"`   // represents the entity we count, e.g. "hits", "errors", "time"
+    TagSet TagSet `json:"tagset"` // set of tags for which we account this Distribution
+    Value  int64  `json:"value"`  // accumulated values
 }
 ```
 
@@ -95,10 +106,10 @@ A distribution can answer to an arbitrary quantile query within a given epsilon.
 
 ```go
 type Distribution struct {
-    Name      string    `json:"name"`      // represents the entity we count, e.g. "hits", "errors", "time"
-    Dimension Dimension `json:"dimension"` // list of dimensions for which we account this Distribution
-    Summary   Summary   `json:"summary"`   // actual representation of data
-}  
+    Name    string  `json:"name"`    // represents the entity we count, e.g. "hits", "errors", "time"
+    TagSet  TagSet  `json:"tagset"`  // set of tags for which we account this Distribution
+    Summary Summary `json:"summary"` // actual representation of data
+}
 ```
 
 # Components
