@@ -1,4 +1,4 @@
-Welcome to the Datadog Trace AGENT wiki!
+Welcome to the Datadog Trace Agent wiki!
 
 * [[Glossary]]
 * [[Architecture]]
