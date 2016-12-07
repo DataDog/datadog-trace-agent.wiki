@@ -1,3 +1,4 @@
-Welcome to the raclette wiki!
+Welcome to the Datadog Trace AGENT wiki!
 
-* [[Definitions]]
+* [[Glossary]]
+* [[Architecture]]
