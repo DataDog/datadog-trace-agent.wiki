@@ -7,7 +7,7 @@ We are rolling up a new sampling system ensuring the completeness of all sampled
 
 It replaces some of the old logic with a deterministic approach to decide if a trace is sampled or not. It relies on the propagation of a `priority` flag along the distributed trace. For now, it can have 3 different values:
 
-- 0: The user or the sampler decided to not keep the trace. The Agent will drop it.
+- 0: The sampler automatically decided to not keep the trace, or the user indicated to drop it. The Agent will drop it.
 - 1: The sampler automatically decided to keep the trace. The Agent will keep it. Might be sampled server-side.
 - 2: The user asked the keep the trace. The Agent will keep it. The server will keep it too.
 
