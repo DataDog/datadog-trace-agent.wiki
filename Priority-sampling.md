@@ -5,11 +5,13 @@ We are rolling up a new sampling system ensuring the completeness of all sampled
 
 ## How does it work?
 
-It replaces some of the old logic with a deterministic approach to decide if a trace is sampled or not.It relies on the propagation of a `priority` flag along the distributed trace. The value of this flag tells if the trace has to be dropped (value: 0), should be kept (value: 1) or must be kept (value: 2).
+It replaces some of the old logic with a deterministic approach to decide if a trace is sampled or not. It relies on the propagation of a `priority` flag along the distributed trace. For now, it can have 3 different values:
 
-It also allows you to explicitly ask to keep (or drop) specific traces.
+- 0: The user or the sampler decided to not keep the trace. The Agent will drop it.
+- 1: The sampler automatically decided to keep the trace. The Agent will keep it. Might be sampled server-side.
+- 2: The user asked the keep the trace. The Agent will keep it. The server will keep it too.
 
-It trades some magic (with priority sampling, you might see less traces from low-volume resources) but you are sure that traces are complete and you can give hints to the sampling system.
+As we now decide directly in the client if a trace is kept, it trades some magic (formerly happening in the Agent)  with the certainty of having full traces. As a result, with priority sampling, you might see less traces from low-volume resources. But as you can also provide hints to the sampler, you can compensate by indicating the ones that matter.
 
 ## Installation
 
@@ -67,3 +69,5 @@ If the global volume it too large, the server-side sampling might still apply an
 
 As a control mechanism over the overall volume kept by Datadog, we apply a server-side sampling. 
 It triggers when the ingested volume is too large. This mechanism won't break distributed traces.
+
+This mostly concerns traces with a priority of 1. But there is also a hard limit on traces with a priority 2, so be sure to only use it for the important traces.
