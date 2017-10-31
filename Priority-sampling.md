@@ -5,10 +5,11 @@ We are rolling up a new sampling system ensuring the completeness of all sampled
 
 ## How does it work?
 
-It replaces some of the old logic with a deterministic approach to decide if a trace is sampled or not. It relies on the propagation of a `priority` flag along the distributed trace. The value of this flag tells if the trace has to be dropped (value: 0), should be kept (value: 1) or must be kept (value: 2).
+It replaces some of the old logic with a deterministic approach to decide if a trace is sampled or not.It relies on the propagation of a `priority` flag along the distributed trace. The value of this flag tells if the trace has to be dropped (value: 0), should be kept (value: 1) or must be kept (value: 2).
 
 It also allows you to explicitly ask to keep (or drop) specific traces.
 
+It trades some magic (with priority sampling, you might see less traces from low-volume resources) but you are sure that traces are complete and you can give hints to the sampling system.
 
 ## Installation
 
@@ -24,49 +25,29 @@ It requires recent version of the intrumentation.
 - `dd-trace-rb`: soon.
 - `dd-trace-go`: soon.
 
-### Enable it in your client
+## Client configuration 
 
-Be sure your Agent got upgraded first.
+You need to both enable the distributed sampler and ensure that you are properly propagating the priority flag.
 
-#### Python
+### Propagation compatibility
 
-```python
-tracer.configure(priority_sampling=True)
-```
+- Python: http://pypi.datadoghq.com/trace-dev/docs/#distributed-tracing
 
-## Propagation compatibility
+Most HTTP integrations got updated to read or propagate the new `priority` flag.
+As this is integration-specific, please refer to the library documentation.
 
-All HTTP integrations got updated to read or propagate the new `priority` flag.
+If you were propagating the context (traceID, spanID) manually, you will need to also propagate the `priority` over the wire then to set it on the remote trace to ensure that the trace will be complete. Examples are available in the documentation.
 
-If you were propagating the context (traceID, spanID) manually, you will need to also propagate the `priority` over the wire then to set it on the remote trace to ensure that the trace will be complete.
-
-
-// TODO: point to the examples from the doc once released.
-
-
-## Manual priority
+### Manual priority
 
 If you absolutely want to keep a given trace, you can explicit it in the code with the client.
 In a similar way, you can say which ones to ignore.
 
-This must be done early in your trace lifetime ie. before it runs its first remotely intrumented call (for the right `priority` to be propagated). 
+This must be done early in your trace lifetime ie. before it runs its first remotely instrumented call (for the right `priority` to be propagated). 
 
-#### Python
+- Python: http://pypi.datadoghq.com/trace-dev/docs/#priority-sampling
 
-```python
-# Access the current span context from the tracer
-context = tracer.context_provider.active()
-# Or from a span
-context = span.context
-
-# Indicate to keep this trace
-context.sampling_priority = 2
-
-# Indicate to drop this trace
-context.sampling_priority = 0
-```
-
-## Configuration
+## Agent Configuration
 
 The default sampling priority still rely on the use of a local max volume configuration. The client and Agent will communicate to ensure that the client will stay below `maxTPS` traces per second. Its default is `10`, but you can configure it in your Agent:
 
@@ -83,7 +64,6 @@ If the global volume it too large, the server-side sampling might still apply an
 
 
 ## Server-side sampling
-
 
 As a control mechanism over the overall volume kept by Datadog, we apply a server-side sampling. 
 It triggers when the ingested volume is too large. This mechanism won't break distributed traces.
