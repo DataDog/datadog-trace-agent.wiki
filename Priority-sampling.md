@@ -17,7 +17,7 @@ As we now decide directly in the client if a trace is kept, it trades some magic
 
 ### Upgrade your Agent
 
-It requires the latest version of the Agent, 5.18.2 or higher.
+It requires the latest version of the Agent, `5.19.0` or higher.
 
 ### Upgrade your clients
 
