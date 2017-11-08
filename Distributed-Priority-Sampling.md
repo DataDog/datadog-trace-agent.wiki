@@ -33,7 +33,7 @@ You need to both enable the distributed sampler and ensure that you are properly
 
 ### Propagation compatibility
 
-- Python: http://pypi.datadoghq.com/trace-dev/docs/#distributed-tracing
+- Python: http://pypi.datadoghq.com/trace/docs/#distributed-tracing
 
 Most HTTP integrations got updated to read or propagate the new `priority` flag.
 As this is integration-specific, please refer to the library documentation.
@@ -47,7 +47,7 @@ In a similar way, you can say which ones to ignore.
 
 This must be done early in your trace lifetime ie. before it runs its first remotely instrumented call (for the right `priority` to be propagated). 
 
-- Python: http://pypi.datadoghq.com/trace-dev/docs/#priority-sampling
+- Python: http://pypi.datadoghq.com/trace/docs/#priority-sampling
 
 ## Agent Configuration
 
