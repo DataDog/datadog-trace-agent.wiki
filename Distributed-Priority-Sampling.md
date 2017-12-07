@@ -24,7 +24,7 @@ It requires the latest version of the Agent, `5.19.0` or higher.
 It requires recent version of the intrumentation.
 
 - `dd-trace-py`: `0.10.0` or higher.
-- `dd-trace-rb`: soon.
+- `dd-trace-rb`: `0.10.0` or higher.
 - `dd-trace-go`: soon.
 
 ## Client configuration 
