@@ -5,19 +5,25 @@ We are rolling up a new sampling system ensuring the completeness of all sampled
 
 ## How does it work?
 
-It replaces some of the old logic with a deterministic approach to decide if a trace is sampled or not. It relies on the propagation of a `priority` flag along the distributed trace. For now, it can have 3 different values:
+It replaces some of the old logic with a deterministic approach to decide if a trace is sampled or not. It relies on the propagation of a `priority` flag along the distributed trace. For now, it can have 4 different values:
 
-- 0: The sampler automatically decided to not keep the trace, or the user indicated to drop it. The Agent will drop it.
-- 1: The sampler automatically decided to keep the trace. The Agent will keep it. Might be sampled server-side.
-- 2: The user asked the keep the trace. The Agent will keep it. The server will keep it too.
+- `USER_REJECT` (`-1`): The asked to reject the trace. The client library should send it to the Agent. The Agent will drop it.
+- `AUTO_REJECT` (`0`): The sampler automatically decided to reject the trace. The client library should send it to the Agent. The Agent will drop it.
+- `AUTO_KEEP`: (`1`): The sampler automatically decided to keep the trace. The Agent will keep it. Might be sampled server-side.
+- `USER_KEEP`: (`2`): The user asked the keep the trace. The Agent will keep it. The server will keep it too.
 
 As we now decide directly in the client if a trace is kept, it trades some magic (formerly happening in the Agent)  with the certainty of having full traces. As a result, with priority sampling, you might see less traces from low-volume resources. But as you can also provide hints to the sampler, you can compensate by indicating the ones that matter.
+
+Note that rejecting or keeping the trace is a decision taken within the library, but the trace is ultimately rejected or kept in the Agent.
+All traces reach the Agent, as it needs them to compute accurate statistics. Rejecting a trace using priority means that it will never be sent to our API,
+and will never be stored, but it is still instrumented and included in the statistics metrics (hits, latency, errors).
 
 ## Installation
 
 ### Upgrade your Agent
 
-It requires the latest version of the Agent, `5.19.0` or higher.
+It requires the latest version of the Agent, [5.19.0](https://github.com/DataDog/datadog-trace-agent/releases/tag/5.19.0) (Nov 2017) or higher.
+There is not need to activate distributed priority sampling on the Agent, if it is up to date, it will by default honor the priorities sent by client libraries.
 
 ### Upgrade your clients
 
@@ -27,7 +33,7 @@ It requires recent version of the intrumentation.
 - `dd-trace-rb`: `0.10.0` or higher.
 - `dd-trace-go`: soon.
 
-## Client configuration 
+## Client configuration
 
 You need to both enable the distributed sampler and ensure that you are properly propagating the priority flag.
 
@@ -45,7 +51,7 @@ If you were propagating the context (traceID, spanID) manually, you will need to
 If you absolutely want to keep a given trace, you can explicit it in the code with the client.
 In a similar way, you can say which ones to ignore.
 
-This must be done early in your trace lifetime ie. before it runs its first remotely instrumented call (for the right `priority` to be propagated). 
+This must be done early in your trace lifetime ie. before it runs its first remotely instrumented call (for the right `priority` to be propagated).
 
 - Python: http://pypi.datadoghq.com/trace/docs/#priority-sampling
 
@@ -67,7 +73,7 @@ If the global volume it too large, the server-side sampling might still apply an
 
 ## Server-side sampling
 
-As a control mechanism over the overall volume kept by Datadog, we apply a server-side sampling. 
+As a control mechanism over the overall volume kept by Datadog, we apply a server-side sampling.
 It triggers when the ingested volume is too large. This mechanism won't break distributed traces.
 
 This mostly concerns traces with a priority of 1. But there is also a hard limit on traces with a priority 2, so be sure to only use it for the important traces.
