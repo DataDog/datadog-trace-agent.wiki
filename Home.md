@@ -1,5 +1,1 @@
-Welcome to the Datadog Trace Agent wiki!
-
-* [[Glossary]]
-* [[Architecture]]
-* [[Distributed Priority Sampling]]
+The wiki page has been removed. Feel free to check the full documentation at: http://docs.datadoghq.com
